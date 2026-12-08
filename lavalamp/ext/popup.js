@@ -6,7 +6,7 @@
 
 const S = LavaShared;
 const $ = (id) => document.getElementById(id);
-const sliders = Object.keys(S.RANGES), toggles = ['on', 'wide'], choices = ['look', 'sidebar'];
+const sliders = Object.keys(S.RANGES), toggles = ['on', 'wide', 'outline'], choices = ['look', 'sidebar'];
 const radios = (name) => [...document.querySelectorAll(`input[name=${name}]`)];
 let settings = S.clean(null);
 
@@ -77,12 +77,15 @@ function show() {
   prepare();
   paint('hue', WAX, 1);
   paint('bg', LIQUID, S.isLight(settings) ? 1 : 2.6);
+  showSwatches();
 }
 function read() {
   const next = {};
   for (const id of sliders) next[id] = $(id).value;
   for (const id of toggles) next[id] = $(id).checked;
   for (const name of choices) next[name] = (radios(name).find((el) => el.checked) || {}).value;
+  next.swatch = settings.swatch;
+  next.custom = settings.custom;
   settings = S.clean(next);
 }
 function showStatus(status) {
@@ -108,8 +111,104 @@ for (const el of toggles.map($).concat(...choices.map(radios))) el.addEventListe
 // Reset puts everything back except the On switch.
 $('reset').addEventListener('click', () => {
   settings = S.clean({ on: settings.on });
+  $('picker').hidden = true;
   show();
   send();
+});
+
+// ---------- active tab colour ----------
+// Swatches: Auto (the Background colour's tint, as before), six colours, and
+// a seventh you pick yourself. The picker opens in the popup, not as the
+// system's colour dialog: that is a separate window, and the popup closes
+// when it loses focus.
+const NAMES = { auto: 'Auto', white: 'White', gray: 'Gray', violet: 'Violet', pink: 'Pink', orange: 'Orange', teal: 'Teal' };
+const hexRgb = (h) => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+const rgbHex = (c) => '#' + c.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
+function hsvRgb([h, s, v]) {
+  const f = (n) => { const k = (n + h / 60) % 6; return 255 * (v - v * s * Math.max(0, Math.min(k, 4 - k, 1))); };
+  return [f(5), f(3), f(1)];
+}
+function rgbHsv(c) {
+  const [r, g, b] = c.map((x) => x / 255), max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+  let h = 0;
+  if (d) h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [(h * 60 + 360) % 360, max ? d / max : 0, max];
+}
+let pick = [270, 0.6, 0.9];
+/** The selected tab's fill as it looks over open liquid: what a swatch shows. */
+function seen(colors) {
+  const m = /rgba\(([^)]+)\)/.exec(colors.tab_selected), [r, g, b, a] = m[1].split(',').map(Number);
+  return rgbHex([r, g, b].map((v, i) => v * a + palette[S.OPEN * 3 + i] * (1 - a)));
+}
+function showSwatches() {
+  const auto = S.theme(Object.assign({}, settings, { swatch: 'auto' })).colors;
+  const button = (id, title, fill, text) => {
+    const el = document.createElement('button');
+    Object.assign(el, { type: 'button', title, textContent: text || '' });
+    el.dataset.id = id;
+    el.setAttribute('role', 'radio');
+    el.setAttribute('aria-label', title);
+    el.setAttribute('aria-checked', settings.swatch === id);
+    if (fill) el.style.setProperty('--c', fill);
+    return el;
+  };
+  const a = button('auto', 'Auto: follows Background', seen(auto), 'A');
+  a.style.setProperty('--a', auto.tab_text);
+  const mine = settings.custom ? button('custom', 'Your color: click to edit', settings.custom) : button('custom', 'Pick your own color', null, '+');
+  mine.className = settings.custom ? 'add set' : 'add';
+  // Rebuilding the buttons would drop keyboard focus; put it back on the same swatch.
+  const had = document.activeElement && document.activeElement.closest('#swatches button');
+  $('swatches').replaceChildren(a, ...Object.keys(S.SWATCHES).map((id) => button(id, NAMES[id], S.SWATCHES[id])), mine);
+  if (had) $('swatches').querySelector(`[data-id="${had.dataset.id}"]`).focus();
+  $('sv').style.setProperty('--h', pick[0]);
+  $('svKnob').style.left = pick[1] * 100 + '%';
+  $('svKnob').style.top = (1 - pick[2]) * 100 + '%';
+  $('pickHue').value = pick[0];
+  $('pickHue').style.setProperty('--track', 'linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)');
+  $('pickHue').style.setProperty('--now', rgbHex(hsvRgb([pick[0], 1, 1])));
+  $('chip').style.background = settings.custom || 'transparent';
+  if (document.activeElement !== $('hex')) $('hex').value = settings.custom;
+}
+// While the picker is moving only the popup follows; the theme follows when it stops.
+function choose(hex) {
+  settings = S.clean(Object.assign({}, settings, { swatch: 'custom', custom: hex }));
+  show();
+}
+$('swatches').addEventListener('click', (e) => {
+  const el = e.target.closest('button');
+  if (!el) return;
+  if (el.dataset.id === 'custom') {
+    const start = settings.custom || seen(S.theme(settings).colors);
+    pick = rgbHsv(hexRgb(start));
+    $('picker').hidden = false;
+    choose(start);
+  } else {
+    $('picker').hidden = true;
+    settings = S.clean(Object.assign({}, settings, { swatch: el.dataset.id }));
+    show();
+  }
+  send();
+});
+function svAt(e) {
+  const r = $('sv').getBoundingClientRect(), clamp = (v) => Math.max(0, Math.min(1, v));
+  pick = [pick[0], clamp((e.clientX - r.left) / r.width), 1 - clamp((e.clientY - r.top) / r.height)];
+  choose(rgbHex(hsvRgb(pick)));
+}
+$('sv').addEventListener('pointerdown', (e) => { $('sv').setPointerCapture(e.pointerId); svAt(e); });
+$('sv').addEventListener('pointermove', (e) => { if (e.buttons) svAt(e); });
+$('sv').addEventListener('pointerup', send);
+$('pickHue').addEventListener('input', () => { pick[0] = Number($('pickHue').value); choose(rgbHex(hsvRgb(pick))); });
+$('pickHue').addEventListener('change', send);
+$('hex').addEventListener('input', () => {
+  const m = /^#?([0-9a-f]{6})$/i.exec($('hex').value.trim());
+  if (!m) return;
+  pick = rgbHsv(hexRgb('#' + m[1]));
+  choose('#' + m[1].toLowerCase());
+  send();
+});
+$('done').addEventListener('click', () => {
+  $('picker').hidden = true;
+  $('swatches').querySelector('[data-id="custom"]').focus(); // not lost with the hidden picker
 });
 
 browser.runtime.onMessage.addListener((message) => {

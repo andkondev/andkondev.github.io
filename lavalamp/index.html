@@ -61,6 +61,7 @@
       --content: #0a0820;
       --content-text: #f7ecf3;
       --panel-border: rgba(255, 255, 255, 0.2);
+      --tab-line: transparent;
       --head: 84px;
       --side: 52px;
       position: relative;
@@ -93,7 +94,8 @@
     .fx-strip { display: flex; flex: 0 1 681px; gap: 3px; min-width: 0; }
     .fx-tab { display: flex; flex: 0 1 225px; align-items: center; gap: 8px; min-width: 34px; height: 36px; margin: 0; padding: 0 6px 0 10px; overflow: hidden; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: 12px; text-align: left; white-space: nowrap; cursor: pointer; }
     .fx-tab:hover { background: color-mix(in srgb, currentColor 11%, transparent); }
-    .fx-tab.is-selected { background: var(--tab-selected); color: var(--tab-selected-text); box-shadow: 0 0 4px rgba(0, 0, 0, 0.4), inset 0 0 0 1px color-mix(in srgb, currentColor 10%, transparent); }
+    /* --tab-line is the theme's tab_line: Firefox's 1 px outline round the selected tab (Outline in the panel). */
+    .fx-tab.is-selected { background: var(--tab-selected); color: var(--tab-selected-text); box-shadow: 0 0 0 1px var(--tab-line), 0 0 4px rgba(0, 0, 0, 0.4), inset 0 0 0 1px color-mix(in srgb, currentColor 10%, transparent); }
     .fx-tab:focus-visible { outline-offset: -2px; }
     .fx-tab span { flex: 1; min-width: 0; padding: 3px 0; overflow: hidden; text-overflow: ellipsis; }
     .fx-tab img { flex: none; width: 16px; height: 16px; }
@@ -274,6 +276,7 @@
                 <ul>
                   <li>Adds the panel shown here</li>
                   <li>Three looks, any color</li>
+                  <li>Your pick of active-tab color, with an optional outline</li>
                   <li>Speed, size, amount and a sidebar strip</li>
                   <li>About 55 MB, Firefox 140 or later</li>
                 </ul>

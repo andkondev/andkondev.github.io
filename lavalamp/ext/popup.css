@@ -1,6 +1,8 @@
 :root { color-scheme: dark; --bg: #1c1b22; --text: #f3eef7; --dim: #a39db3; --line: #3a3847; --accent: #a78bfa; --on-accent: #16131f; --error: #ff9a8a; }
 :root.light { color-scheme: light; --bg: #f9f9fb; --text: #1d1030; --dim: #655d78; --line: #d5d1e0; --accent: #6a2bd6; --on-accent: #fff; --error: #b3200f; }
 * { box-sizing: border-box; }
+/* Firefox caps a popup at 600px tall; should it ever scroll, it scrolls only up and down. */
+html { overflow-x: hidden; }
 body { margin: 0; width: 320px; background: var(--bg); color: var(--text); font: 13px/1.3 system-ui, sans-serif; }
 
 /* Preview, with the on/off switch laid over its corner. */
@@ -10,8 +12,8 @@ canvas { display: block; width: 320px; height: 100px; }
 
 /* Groups: looks, colours, motion, sidebar. */
 main { padding: 10px 14px 2px; }
-section + section { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
-.row { display: grid; grid-template-columns: 82px 1fr 34px; align-items: center; gap: 8px; min-height: 28px; }
+section + section { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 82px 1fr 34px; align-items: center; gap: 8px; min-height: 26px; }
 .row.plain { grid-template-columns: 82px 1fr; }
 output { text-align: right; color: var(--dim); font-size: 12px; font-variant-numeric: tabular-nums; }
 small { color: var(--dim); font-size: 12px; }
@@ -52,6 +54,24 @@ input.switch:checked::after { transform: translateX(14px); }
 .seg input:checked + label { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; position: relative; }
 .wide { display: flex; align-items: center; gap: 8px; }
 [hidden] { display: none !important; }
+
+/* Active tab: round swatches, then a small picker for a colour of your own. */
+.swatches { display: flex; justify-content: space-between; padding: 4px 0 8px; }
+.swatches button, .swatches button:hover { width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 1px solid rgba(128, 128, 128, .45); background: var(--c); background-origin: border-box; color: var(--a); font-weight: 600; position: relative; }
+.swatches button[aria-checked=true] { outline: 2px solid var(--accent); outline-offset: 2px; }
+.swatches .add, .swatches .add:hover { background: transparent; border: 1.5px dashed var(--dim); color: var(--dim); font-size: 17px; font-weight: 400; line-height: 1; }
+.swatches .add.set, .swatches .add.set:hover { background: var(--c); border: 1px solid rgba(128, 128, 128, .45); }
+.swatches .add.set::after { content: "+"; position: absolute; right: -5px; bottom: -5px; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); color: var(--text); border: 1px solid var(--line); font-size: 12px; line-height: 13px; }
+/* The picker floats over the controls below it, so opening it does not make the popup taller. */
+.tabs { position: relative; }
+.picker { position: absolute; left: 0; right: 0; z-index: 2; display: grid; gap: 8px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
+.outline { justify-self: end; display: flex; align-items: center; gap: 7px; color: var(--dim); font-size: 12px; cursor: pointer; }
+.sv { position: relative; height: 96px; border-radius: 5px; cursor: crosshair; touch-action: none; background: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, hsl(var(--h), 100%, 50%)); }
+.sv b { position: absolute; width: 14px; height: 14px; margin: -7px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .5); pointer-events: none; }
+.hexrow { display: flex; align-items: center; gap: 8px; }
+.hexrow i { flex: none; width: 22px; height: 22px; border-radius: 5px; border: 1px solid var(--line); }
+.hexrow input { flex: 1; min-width: 0; font: 12px ui-monospace, Consolas, monospace; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 5px; padding: 4px 7px; }
+#done, #done:hover { background: var(--accent); color: var(--on-accent); font-weight: 600; padding: 4px 12px; }
 
 footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px 8px 14px; min-height: 34px; }
 #status { color: var(--dim); font-size: 12px; }

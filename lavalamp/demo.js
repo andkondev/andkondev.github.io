@@ -77,7 +77,7 @@
   let coloursFor = '';
 
   function paint() {
-    const key = settings.on ? [settings.look, settings.hue, settings.bg, settings.tab].join('|') : 'off';
+    const key = settings.on ? [settings.look, settings.hue, settings.bg, settings.tab, settings.swatch, settings.custom, settings.outline].join('|') : 'off';
     if (key !== coloursFor) {
       coloursFor = key;
       const c = settings.on ? S.theme(settings).colors : OFF;
@@ -85,6 +85,7 @@
       const on = (el, vars) => { for (const name of Object.keys(vars)) el.style.setProperty(name, vars[name]); };
       on(fx, {
         '--frame': c.frame, '--tab-text': c.tab_background_text, '--tab-selected': c.tab_selected, '--tab-selected-text': c.tab_text,
+        '--tab-line': c.tab_line || 'transparent',
         '--toolbar': c.toolbar, '--toolbar-text': c.toolbar_text, '--icons': c.icons,
         '--field': c.toolbar_field, '--field-text': c.toolbar_field_text, '--field-border': c.toolbar_field_border,
         '--hover': c.button_background_hover, '--active': c.button_background_active,

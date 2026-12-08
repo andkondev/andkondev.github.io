@@ -46,7 +46,13 @@
   };
 
   const FPS = Drafts.fps, FRAMES = Drafts.loopSeconds * FPS;
-  const DEFAULTS = { on: true, look: 'midnight', hue: 0, bg: 0, speed: 1, size: 1, amount: 1, sidebar: 'left', wide: false, tab: 0.8 };
+  const DEFAULTS = { on: true, look: 'midnight', hue: 0, bg: 0, speed: 1, size: 1, amount: 1, sidebar: 'left', wide: false, tab: 0.8, swatch: 'auto', custom: '', outline: false };
+  // The selected tab's own colours, besides 'auto' (a tint of the Background
+  // colour) and 'custom' (the colour in `custom`, picked in the popup).
+  // Each keeps its text at 4.5:1 or better on every look and slider position at 80% Opacity and up:
+  // light enough for dark text everywhere (mid-bright colours fail both ways).
+  const SWATCHES = { white: '#ffffff', gray: '#b0b0b9', violet: '#b28bfd', pink: '#f775ad', orange: '#fe8c2c', teal: '#14b8a6' };
+  const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   // Size and amount are capped because the animation's file, and with it
   // Firefox's memory use, grows with the amount of wax on screen.
   // `tab` is how solid the selected tab's fill is; the rest is lava showing through.
@@ -60,8 +66,10 @@
       const [lo, hi] = RANGES[k], v = Number(s[k]);
       if (Number.isFinite(v)) out[k] = Math.round(Math.min(hi, Math.max(lo, v)) * 100) / 100;
     }
-    for (const k of ['on', 'wide']) if (typeof s[k] === 'boolean') out[k] = s[k];
-    if (Object.prototype.hasOwnProperty.call(LOOKS, s.look)) out.look = s.look;
+    for (const k of ['on', 'wide', 'outline']) if (typeof s[k] === 'boolean') out[k] = s[k];
+    if (typeof s.custom === 'string' && /^#[0-9a-f]{6}$/i.test(s.custom)) out.custom = s.custom.toLowerCase();
+    if (s.swatch === 'auto' || (typeof s.swatch === 'string' && own(SWATCHES, s.swatch)) || (s.swatch === 'custom' && out.custom)) out.swatch = s.swatch;
+    if (own(LOOKS, s.look)) out.look = s.look;
     else if (s.light === true) out.look = 'daylight'; // settings saved by 0.2
     if (SIDES.includes(s.sidebar)) out.sidebar = s.sidebar;
     else if (s.sidebar === false) out.sidebar = 'off'; // settings saved before 0.3
@@ -229,7 +237,9 @@
       liquid: look.liquid.map(([p, c]) => [p, rotate(c, s.bg)]),
     });
     const palette = Lava.makePalette(l);
-    let tint = s.bg ? rotateRgb(look.tint.slice(0, 3), s.bg) : look.tint.slice(0, 3);
+    // A chosen colour for the selected tab, or null to tint it with the Background colour.
+    const chosen = s.swatch === 'auto' ? null : parseHex(s.swatch === 'custom' ? s.custom : SWATCHES[s.swatch]);
+    let tint = chosen || (s.bg ? rotateRgb(look.tint.slice(0, 3), s.bg) : look.tint.slice(0, 3));
     let deep = parseHex(rotate(look.deep, s.bg));
     const line = rotate(look.line, s.bg);
     let colors;
@@ -240,15 +250,25 @@
       const report = Theme.contrast(palette, colors);
       const worst = (label) => report.find((r) => r.label === label).worst;
       const tabOk = worst('selected tab text') >= 4.5, rowOk = worst('highlighted list row text') >= 4.5;
-      if (tabOk && rowOk) break;
-      if (!tabOk && !light) tint = tint.map((v) => v * 0.85); // a light look's tab fill is white: always readable
+      if ((tabOk || chosen) && rowOk) break;
+      if (!tabOk && !light && !chosen) tint = tint.map((v) => v * 0.85); // a light look's tab fill is white: always readable
       if (!rowOk) deep = deep.map((v) => v * 0.85);
     }
+    if (chosen) {
+      // A chosen colour stays as chosen; the text on it turns light or dark,
+      // whichever is more readable wherever the lava is under the tab.
+      const worst = () => Theme.contrast(palette, colors).find((r) => r.label === 'selected tab text').worst;
+      const usual = colors.tab_text, before = worst();
+      colors.tab_text = light ? '#ffffff' : '#15141a';
+      if (worst() <= before) colors.tab_text = usual;
+    }
+    // Firefox draws tab_line as a thin border round the selected tab.
+    colors.tab_line = s.outline ? line : 'rgba(0, 0, 0, 0)';
     return { palette, colors, veil: veil(palette, colors.tab_background_text) };
   }
 
   return {
-    FPS, FRAMES, DEFAULTS, RANGES, LOOKS: Object.keys(LOOKS), SIDES, OPEN,
+    FPS, FRAMES, DEFAULTS, RANGES, LOOKS: Object.keys(LOOKS), SIDES, OPEN, SWATCHES,
     LEVELS: draft.levels, SHADING: draft.shading, LOOP_SECONDS: Drafts.loopSeconds,
     clean, shapeKey, isPlain, isLight, strips, scenes, previewScene, theme,
   };

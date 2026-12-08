@@ -25,7 +25,16 @@
   <section>
     <label class="row plain"><span>Color</span><input type="range" id="hue" class="hue"></label>
     <label class="row plain"><span>Background</span><input type="range" id="bg" class="hue"></label>
-    <label class="row"><span>Active tab</span><input type="range" id="tab"><output id="tabOut"></output></label>
+  </section>
+  <section class="tabs">
+    <div class="row plain"><span>Active tab</span><label class="outline">Outline <input type="checkbox" id="outline" class="switch"></label></div>
+    <div class="swatches" id="swatches" role="radiogroup" aria-label="Active tab color"></div>
+    <div class="picker" id="picker" hidden>
+      <div class="sv" id="sv"><b id="svKnob"></b></div>
+      <input type="range" id="pickHue" class="hue" min="0" max="359" step="1" aria-label="Hue">
+      <div class="hexrow"><i id="chip"></i><input id="hex" spellcheck="false" maxlength="7" aria-label="Hex color"><button type="button" id="done">Done</button></div>
+    </div>
+    <label class="row"><span>Opacity</span><input type="range" id="tab"><output id="tabOut"></output></label>
   </section>
   <section>
     <label class="row"><span>Speed</span><input type="range" id="speed"><output id="speedOut"></output></label>

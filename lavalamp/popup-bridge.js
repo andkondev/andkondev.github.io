@@ -36,6 +36,10 @@
     if (host) host.set(settings); // eslint-disable-line no-undef
     fill();
   });
+  // The same for dragging in the colour picker's square, which is not an input.
+  document.addEventListener('pointermove', (e) => {
+    if (host && e.buttons && e.target.closest('#sv')) host.set(settings); // eslint-disable-line no-undef
+  });
   for (const type of ['change', 'click', 'dblclick']) document.addEventListener(type, () => setTimeout(fill));
   window.addEventListener('load', () => setTimeout(fill));
 
