@@ -13,7 +13,7 @@ Source for [andkon.dev](https://andkon.dev/), a personal developer portfolio pre
 - [Grokipedia Split View](https://andkon.dev/grokipedia-wikipedia-split/) - a side-by-side reading and comparison page.
 - [License Plate Tracker](https://andkon.dev/license-plate-tracker/) - a license plate tracking project page.
 - [Andkon's Swim Timer](https://andkon.dev/swim-timer/) - a browser swim timing tool.
-- [Multirow Taskbar W11](https://github.com/andkondev/draggable-multirow-taskbar-systray-windows-11/tree/main#readme) - a Windows 11 multi-row taskbar and system tray mod repository.
+- [Multirow Taskbar W11](https://andkon.dev/draggable-multirow-taskbar-systray-windows-11/) - compare the original Windows 11 taskbar with the multirow mod and download v2.
 - [Orbit](orbit/) - a web port of the old Orbit game from Encarta 97's Interactivities section. It opens from the desktop icon and also runs directly at [andkon.dev/orbit](https://andkon.dev/orbit/). See the [Orbit README](orbit/README.md) for screenshots and historical links.
 
 - [Lava Lamp](https://addons.mozilla.org/en-US/firefox/addon/lavalamp/) - an animated lava lamp theme for Firefox. The desktop's Lava Lamp window draws the same wax live, using the theme's own simulation (`assets/lava-core.js`).
